@@ -88,6 +88,15 @@ describe('Schema Blueprint DDL', function () {
         expect($sql)->not->toContain('AUTOINCREMENT');
     });
 
+    it('rejects dropColumn() and ALTER statements on a create blueprint', function () {
+        $bp = new Blueprint('posts', 'create');
+        expect(fn () => $bp->dropColumn('title'))->toThrow(\LogicException::class);
+        expect(fn () => $bp->toSqlStatements())->toThrow(\LogicException::class);
+
+        $alter = new Blueprint('posts', 'alter');
+        expect(fn () => $alter->toSql())->toThrow(\LogicException::class);
+    });
+
     it('runs Schema::create on sqlite end-to-end', function () {
         $_ENV['DB_TYPE'] = 'sqlite';
         $_ENV['DB_FILE_PATH'] = ':memory:';

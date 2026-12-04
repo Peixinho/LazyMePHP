@@ -8,9 +8,9 @@ parameters:
         - public/
     excludePaths:
         # Legacy auto-generated API files (references controllers that no longer exist)
-        - App/Api/
+        - App/Api/ (?)
         # Vendored third-party code copied into App/Ext (not our code to fix)
-        - App/Ext/
+        - App/Ext/ (?)
         # Testing helpers are consumed by Pest's uses() which PHPStan cannot see
         - App/Core/Testing/
     ignoreErrors:

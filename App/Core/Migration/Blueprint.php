@@ -106,6 +106,9 @@ class Blueprint
     /** @param string|list<string> $columns */
     public function dropColumn(string|array $columns): void
     {
+        if ($this->mode === 'create') {
+            throw new \LogicException('dropColumn() is only valid in Schema::table(), not Schema::create().');
+        }
         foreach ((array) $columns as $col) {
             $this->dropColumns[] = $col;
         }
@@ -129,6 +132,9 @@ class Blueprint
     /** Single CREATE TABLE statement. */
     public function toSql(): string
     {
+        if ($this->mode !== 'create') {
+            throw new \LogicException('toSql() builds a CREATE TABLE; use toSqlStatements() for Schema::table().');
+        }
         $defs = [];
         foreach ($this->columns as $col) {
             $defs[] = $this->columnSql($col);
@@ -140,6 +146,9 @@ class Blueprint
     /** One or more ALTER TABLE statements. */
     public function toSqlStatements(): array
     {
+        if ($this->mode !== 'alter') {
+            throw new \LogicException('toSqlStatements() builds ALTER TABLE statements; use toSql() for Schema::create().');
+        }
         $statements = [];
         $qTable = Ident::quote($this->table);
 

@@ -4,7 +4,7 @@ Compact reference for AI assistants working in this repo. Full human-readable do
 
 ## What this is
 
-PHP 8.1+ framework built on **"the database schema is the application."** Point it at a DB and every table gets a CRUD web UI, GraphQL API, and OpenAPI spec — **zero code generation**. This is a rewrite of an earlier (2021-era) codegen-based version of the same project name; if you see references to `BuildControllers.php`/`BuildViews.php`/`make:api`/`make:route`, those are gone (removed `27f5954` and earlier) — do not recreate that pattern.
+PHP 8.3+ framework built on **"the database schema is the application."** Point it at a DB and every table gets a CRUD web UI, GraphQL API, and OpenAPI spec — **zero code generation**. This is a rewrite of an earlier (2021-era) codegen-based version of the same project name; if you see references to `BuildControllers.php`/`BuildViews.php`/`make:api`/`make:route`, those are gone (removed `27f5954` and earlier) — do not recreate that pattern.
 
 ## Directory / namespace map
 

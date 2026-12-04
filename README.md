@@ -1266,7 +1266,7 @@ php LazyMePHP queue:size --queue=<name>  Show pending count for a named queue
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.3+
 - Composer
 - MySQL, MSSQL, or SQLite
 

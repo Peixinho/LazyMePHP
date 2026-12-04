@@ -68,6 +68,6 @@ Every table's generic behavior can be overridden per-table without touching the 
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.3+
 - Composer
 - MySQL, MSSQL, or SQLite

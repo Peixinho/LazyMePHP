@@ -55,7 +55,7 @@ class Kernel
         try {
             ob_start();
             SimpleRouter::start();
-            $pageContent = ob_get_clean();
+            $pageContent = ob_get_clean() ?: '';
         } catch (\Throwable $e) {
             ob_end_clean();
             ErrorHandler::handleWebException($e, $_SERVER['REQUEST_URI'] ?? '');
@@ -67,10 +67,10 @@ class Kernel
         // invalid JSON. Endpoints that call exit() after echoing (e.g. /auth/*)
         // already skip this naturally; this covers ones that return normally instead.
         if (self::isJsonResponse()) {
-            echo $pageContent ?? '';
+            echo $pageContent;
         } else {
             echo $blade->run('_Layouts.app', [
-                'pageContent' => $pageContent ?? '',
+                'pageContent' => $pageContent,
             ]);
         }
 
