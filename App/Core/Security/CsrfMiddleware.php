@@ -18,8 +18,9 @@ class CsrfMiddleware implements IMiddleware
 {
     public function handle(Request $request): void
     {
-        // Pecee returns lowercase methods ('get', 'post', …) — compare case-insensitively
-        if (strtoupper($request->getMethod() ?? '') === 'GET') {
+        // Pecee returns lowercase methods ('get', 'post', …) — compare case-insensitively.
+        // Safe methods never change state, so they never need a token.
+        if (in_array(strtoupper((string) $request->getMethod()), ['GET', 'HEAD', 'OPTIONS'], true)) {
             return;
         }
 

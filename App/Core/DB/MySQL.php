@@ -117,6 +117,10 @@ final class MySQL extends ISQL
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false,
+                    // The ORM quotes identifiers with double quotes (ANSI SQL);
+                    // MySQL only accepts that with ANSI_QUOTES enabled.
+                    (class_exists(\Pdo\Mysql::class) ? \Pdo\Mysql::ATTR_INIT_COMMAND : PDO::MYSQL_ATTR_INIT_COMMAND)
+                        => "SET SESSION sql_mode = TRIM(BOTH ',' FROM CONCAT(@@SESSION.sql_mode, ',ANSI_QUOTES'))",
                 ]
             );
             $this->dbSelected = $this->dbName;

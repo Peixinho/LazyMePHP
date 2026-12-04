@@ -43,11 +43,16 @@ class SessionStore
         // headers are already gone, so just skip it silently.
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
             $isProd = ($_ENV['APP_ENV'] ?? 'production') !== 'development';
+            // SESSION_SECURE_COOKIE=true|false overrides the default (e.g. an
+            // intranet app served over plain HTTP in production).
+            $secure = isset($_ENV['SESSION_SECURE_COOKIE']) && $_ENV['SESSION_SECURE_COOKIE'] !== ''
+                ? filter_var($_ENV['SESSION_SECURE_COOKIE'], FILTER_VALIDATE_BOOLEAN)
+                : $isProd;
             session_set_cookie_params([
                 'lifetime' => 0,
                 'path'     => '/',
                 'domain'   => '',
-                'secure'   => $isProd,
+                'secure'   => $secure,
                 'httponly' => true,
                 'samesite' => 'Strict',
             ]);

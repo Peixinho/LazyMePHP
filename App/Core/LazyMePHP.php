@@ -421,7 +421,13 @@ class LazyMePHP
     } elseif (self::$_db_type === 'sqlite') {
         self::$_db_file = "SQLite.php"; // DB driver file name for SQLite.
         // Default path for SQLite database file if not specified in .env.
-        self::$_db_file_path = $_ENV['DB_FILE_PATH'] ?? __DIR__.'/../../database/database.sqlite'; 
+        self::$_db_file_path = $_ENV['DB_FILE_PATH'] ?? __DIR__.'/../../database/database.sqlite';
+        // A relative DB_FILE_PATH is relative to the project root, not to the
+        // current working directory (which differs between public/, CLI and tests).
+        if (self::$_db_file_path !== ':memory:' && !str_starts_with(self::$_db_file_path, '/')
+            && !preg_match('#^[A-Za-z]:[\\\\/]#', self::$_db_file_path)) {
+            self::$_db_file_path = dirname(__DIR__, 2) . '/' . self::$_db_file_path;
+        }
     } elseif (self::$_db_type === 'mssql') {
         self::$_db_file = "MSSQL.php"; // DB driver file name for MSSQL.
         // Load MSSQL specific connection details from .env, with defaults.
