@@ -11,7 +11,7 @@ sidebar_position: 16
 | Area | Measure |
 |---|---|
 | Sessions | `httponly`, `samesite=Strict`, `secure` in production |
-| CSRF | Token-per-session with rotation; all web form POSTs validated |
+| CSRF | Token per session, new on login; all web form POSTs validated |
 | CORS | Exact-origin allowlist via `APP_CORS_ORIGIN`; wildcard blocked |
 | JWT | HS256, signed with `APP_ENCRYPTION` (≥ 32 chars enforced at boot) |
 | Refresh tokens | Opaque 64-char hex; SHA-256 hash stored in DB; rotation on every use |
@@ -39,7 +39,7 @@ LazyMePHP::DB_CONNECTION()->query('SELECT * FROM users WHERE email = ?', [$email
 
 ## CSRF
 
-CSRF tokens are generated per-session and rotated on every POST. The token is validated before any write operation on a web form route. API routes (those returning JSON) are exempt — they rely on JWT instead.
+CSRF tokens are generated per session and renewed when the session ID is regenerated (login); they are not rotated on every POST, so several open tabs keep working. The token is validated before any write operation on a web form route. API routes (those returning JSON) are exempt — they rely on JWT instead.
 
 ## Refresh token security
 

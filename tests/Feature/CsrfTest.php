@@ -62,12 +62,19 @@ test('verifyToken() returns false for an incorrect token', function () {
     expect(CsrfProtection::verifyToken('wrong-token'))->toBeFalse();
 });
 
-test('verifyToken() rotates the token after successful verification', function () {
-    $original = CsrfProtection::getToken();
-    CsrfProtection::verifyToken($original);
-    $rotated = CsrfProtection::getCurrentToken();
-    expect($rotated)->not->toBe($original);
-    expect($rotated)->toHaveLength(64);
+test('verifyToken() keeps the token valid for later requests (several tabs)', function () {
+    $token = CsrfProtection::getToken();
+    expect(CsrfProtection::verifyToken($token))->toBeTrue();
+    expect(CsrfProtection::verifyToken($token))->toBeTrue();
+    expect(CsrfProtection::getCurrentToken())->toBe($token);
+});
+
+test('regenerating the session (login) issues a new CSRF token', function () {
+    $before = CsrfProtection::getToken();
+    \Core\Session\SessionStore::getInstance()->regenerate();
+    $after = CsrfProtection::getCurrentToken();
+    expect($after)->not->toBe($before);
+    expect(CsrfProtection::verifyToken($before))->toBeFalse();
 });
 
 test('verifyToken() returns false when no token is stored', function () {

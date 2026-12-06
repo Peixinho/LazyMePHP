@@ -150,9 +150,15 @@ class SessionStore
     // -------------------------------------------------------------------------
 
     /** Regenerate session ID (call after login to prevent fixation attacks). */
+    /**
+     * New session ID (call it on login / privilege change). Also drops the CSRF token,
+     * so a token handed out before login is never valid after it.
+     */
     public function regenerate(bool $deleteOld = true): bool
     {
-        return session_regenerate_id($deleteOld);
+        $ok = session_regenerate_id($deleteOld);
+        $this->forget(['_csrf_token', 'csrf_created_at']);
+        return $ok;
     }
 
     public function getId(): string

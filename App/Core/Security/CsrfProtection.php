@@ -41,15 +41,12 @@ class CsrfProtection
             return false;
         }
 
-        $isValid = hash_equals($stored, $token);
-
-        if ($isValid) {
-            // Rotate after successful use to prevent replay attacks
-            $session->put(self::TOKEN_KEY, bin2hex(random_bytes(32)));
-            $session->put('csrf_created_at', time());
-        }
-
-        return $isValid;
+        // One token per session (OWASP synchronizer-token pattern). It is NOT rotated on
+        // every use: that breaks any second tab of the app, whose forms still carry the old
+        // token. A replayed token gains an attacker nothing - it is bound to the victim's
+        // session and cannot be read cross-origin. It changes when the session ID does
+        // (login, see SessionStore::regenerate()) and dies with the session on logout.
+        return hash_equals($stored, $token);
     }
 
     public static function hasToken(): bool

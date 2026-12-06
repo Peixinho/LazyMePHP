@@ -1248,7 +1248,7 @@ php LazyMePHP queue:size --queue=<name>  Show pending count for a named queue
 | Area | Measure |
 |---|---|
 | Sessions | `httponly`, `samesite=Strict`, `secure` in production |
-| CSRF | Token-per-session with rotation; all web form posts validated |
+| CSRF | Token per session, new on login; all web form posts validated |
 | CORS | Exact-origin allowlist via `APP_CORS_ORIGIN`; wildcard blocked |
 | JWT | HS256, signed with `APP_ENCRYPTION` (≥ 32 chars enforced) |
 | Refresh tokens | Opaque 64-char hex; SHA-256 hash stored in DB; rotation on every use |
