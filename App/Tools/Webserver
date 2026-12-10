@@ -6,16 +6,35 @@
  * @author Duarte Peixinho
  */
 
-// Load environment variables
+// Load environment variables.
+// Parsed with Dotenv (the same parser App/bootstrap.php uses), so quoted values
+// such as APP_NAME="My App" reach the app without the quotes. Values set here win
+// over bootstrap's immutable Dotenv load, so they must be parsed the same way.
 $envFile = __DIR__ . '/../../.env';
 if (file_exists($envFile)) {
-    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos($line, '=') !== false && strpos($line, '#') !== 0) {
-            list($key, $value) = explode('=', $line, 2);
-            $_ENV[trim($key)] = trim($value);
-            putenv(trim($key) . '=' . trim($value));
+    $autoload = __DIR__ . '/../../vendor/autoload.php';
+    if (file_exists($autoload)) {
+        require_once $autoload;
+    }
+    if (class_exists(\Dotenv\Dotenv::class)) {
+        $vars = \Dotenv\Dotenv::parse((string) file_get_contents($envFile));
+    } else {
+        // Fallback without Composer: KEY=value, KEY="value", KEY='value'
+        $vars = [];
+        foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) continue;
+            [$key, $value] = array_map('trim', explode('=', $line, 2));
+            if (strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'") && substr($value, -1) === $value[0]) {
+                $value = substr($value, 1, -1);
+            }
+            $vars[$key] = $value;
         }
+    }
+    foreach ($vars as $key => $value) {
+        if ($value === null) continue;
+        $_ENV[$key] = $value;
+        putenv($key . '=' . $value);
     }
 }
 
